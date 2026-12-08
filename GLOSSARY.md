@@ -8,6 +8,14 @@ A from-scratch engine for a top-down, tile-based colony simulation game, in the 
 The tile grid a colony lives on, and everything placed on it.
 _Avoid_: Level, world, scene
 
+**Map generation**:
+Building a new Map's terrain from a seed, so the same seed always yields the same Map.
+_Avoid_: Worldgen, level generation
+
+**Scenario**:
+The starting conditions of a game: the Map's size, how its terrain is generated, and which Colonists and Items it begins with.
+_Avoid_: Preset, setup, level
+
 **Tile**:
 One square cell of the Map, with a terrain type.
 _Avoid_: Cell, square

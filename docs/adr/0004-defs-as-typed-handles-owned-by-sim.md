@@ -1,6 +1,6 @@
 # Defs: RON files resolved into typed handles, owned by `Sim`
 
-Content lives in `defs/` at the workspace root, one RON file per Def kind (`terrain.ron`, `items.ron`, `walls.ron`, `needs.ron`), each a list of Defs keyed by a PascalCase `name`. Loading runs one pipeline: raw structs (serde, `deny_unknown_fields`) → assign ids in file order → resolve names into handles and human units into per-Tick values → validate, collecting every error. `DefDatabase::load_dir(path)` serves the app and the test over the real `defs/`; `DefDatabase::from_sources(..)` serves unit tests with inline Defs. If loading fails the app prints all errors and exits before opening a window.
+Content lives in `defs/` at the workspace root, one RON file per Def kind (`terrain.ron`, `items.ron`, `walls.ron`, `needs.ron`, and `scenarios.ron`, added by ADR 0010), each a list of Defs keyed by a PascalCase `name`. Loading runs one pipeline: raw structs (serde, `deny_unknown_fields`) → assign ids in file order → resolve names into handles and human units into per-Tick values → validate, collecting every error. `DefDatabase::load_dir(path)` serves the app and the test over the real `defs/`; `DefDatabase::from_sources(..)` serves unit tests with inline Defs. If loading fails the app prints all errors and exits before opening a window.
 
 ## Runtime shape
 
