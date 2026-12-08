@@ -12,6 +12,21 @@ _Avoid_: Level, world, scene
 One square cell of the Map, with a terrain type.
 _Avoid_: Cell, square
 
+**Wall**:
+A solid structure filling a whole Tile that Pawns can't walk through. Part of the Map, not a Thing.
+
+**Construction site**:
+A Thing marking a Tile where a Wall is being built; it collects delivered materials and work, and becomes part of the Map when finished.
+_Avoid_: Blueprint, frame
+
+**Thing**:
+Anything on the Map with its own identity that isn't part of a Tile, such as a Pawn or an Item. Jobs and reservations target Things.
+_Avoid_: Entity, object, actor
+
+**Item**:
+A Thing that can be picked up, carried and stored, such as a stack of wood or a meal. An Item has a kind and a count; at most one Item lies on a Tile.
+_Avoid_: Resource, object
+
 ## Agents
 
 **Pawn**:
@@ -32,7 +47,7 @@ _Avoid_: Task, order, action
 ## Player
 
 **Designation**:
-A player's mark on the Map requesting work, such as "build a wall here", which Pawns pick up as Jobs.
+A player's mark on the Map requesting work, such as "build a wall here", which Pawns pick up as Jobs. Placing a build Designation creates a Construction site on each marked Tile.
 _Avoid_: Order, command
 
 ## Time
