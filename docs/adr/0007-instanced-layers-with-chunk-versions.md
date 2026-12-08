@@ -27,4 +27,4 @@ The renderer draws everything with **one pipeline and one shader**: one shared q
 - Every change to terrain or Walls must go through "Tile changed", or it won't be drawn. That choke point now serves movement, reachability and rendering.
 - Chunk buffers are per-chunk GPU allocations. A 512×512 Map is 256 chunks × 2 layers.
 - Continuous zoom with `Nearest` sampling shimmers slightly at non-integer zoom levels. Snapping is a local change in `Camera`.
-- Text (Item stack counts, labels) and selection highlights aren't covered. They wait for the UI decision.
+- Text (Item stack counts, labels) and panels are drawn by a separate UI pipeline (ADR 0009). Selection highlights stay on the overlay layer.
