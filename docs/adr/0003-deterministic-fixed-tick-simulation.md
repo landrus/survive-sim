@@ -8,7 +8,7 @@ The simulation advances only through `Sim::step()`, which runs exactly one Tick 
 - One seed per game, split into named RNG sub-streams (Map generation, simulation); `Sim` owns the simulation stream. (Amended by ADR 0010; first written as "one seeded RNG stream".)
 - Never iterate `std::collections::HashMap`/`HashSet` (randomly seeded per process); use `Vec`, arenas or `BTreeMap`.
 - Floats are allowed: determinism is promised for the same binary on the same machine, not bit-exact across platforms.
-- A test replays a scenario twice from the same seed and input log and compares state checksums.
+- A test runs the same seed and input log twice in lockstep and compares the two states with `PartialEq` after every Tick, reporting the first Tick where they differ. (Amended by ADR 0012; first written as "compares state checksums".)
 
 ## Tick structure
 

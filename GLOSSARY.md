@@ -74,6 +74,14 @@ _Avoid_: Order, command
 A message from the player to the simulation, such as "designate walls in this area" or "cancel these Designations"; placing one may create or remove Designations. Takes effect between Ticks, even while paused.
 _Avoid_: Command, order, input, event
 
+**Action log**:
+The record of a game's history: its seed and Scenario, then every Player action exactly as sent, with the Tick it arrived at.
+_Avoid_: Input log, replay file, history
+
+**Replay**:
+Recreating a game from its Action log alone. A Replay reaches exactly the same state as the original game.
+_Avoid_: Playback, recording
+
 **Inspector**:
 The on-screen panel describing the one selected Thing, such as a Pawn's Needs and current Job. It only shows; it never changes the game.
 _Avoid_: Info panel, tooltip, details
