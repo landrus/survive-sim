@@ -9,6 +9,14 @@ This project exists so the user learns Rust and game engines (Java veteran; expl
 5. **Review on the PR**: correctness first, then idiomatic Rust, each comment explained by contrast with Java. Don't push fixes; the user makes them.
 6. **Done** when CI is green, the review is addressed, and the user answers 2–3 short "explain why" questions you ask.
 
+The user drives this with the phrases in `README.md` ("Working on a milestone with Claude"):
+
+- **start #N**: brief → scaffold on the milestone branch, then commit, push, and open a draft PR with `Closes #N`. End with the `todo!()` list, a suggested order and the test command.
+- **hint** / **more** / **show me**: the three hint steps above, one per request.
+- **continue #N**: rebuild context from the ticket, `git log main..HEAD`, the remaining `todo!()`s and CI status; then wait.
+- **review #N** / **re-review**: post the review as PR review comments (`gh`), not in chat only.
+- The user marks the PR ready and merges; you never merge.
+
 ## Git conventions
 
 - One branch per milestone, named `m<N>-<slug>`, one PR, squash-merged into `main` (protected, CI must pass).
