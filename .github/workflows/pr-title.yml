@@ -13,7 +13,7 @@ jobs:
     name: conventional title
     runs-on: ubuntu-latest
     steps:
-      - name: Check the title is `type(scope): subject`
+      - name: "Check the title is `type(scope): subject`"
         env:
           # Passed through env, never interpolated into the script, so a title can't inject shell.
           TITLE: ${{ github.event.pull_request.title }}
