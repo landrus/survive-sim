@@ -4,6 +4,8 @@ The simulation advances only through `Sim::step()`, which runs exactly one Tick 
 
 ## Rules for the `sim` crate
 
+(The wall-clock and `HashMap`/`HashSet` rules are enforced as clippy errors by `clippy.toml`; see ADR 0013.)
+
 - No wall-clock time (`Instant`, `SystemTime`).
 - One seed per game, split into named RNG sub-streams (Map generation, simulation); `Sim` owns the simulation stream. (Amended by ADR 0010; first written as "one seeded RNG stream".)
 - Never iterate `std::collections::HashMap`/`HashSet` (randomly seeded per process); use `Vec`, arenas or `BTreeMap`.
