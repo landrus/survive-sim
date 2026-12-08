@@ -1,0 +1,15 @@
+# Determinism rules for `sim` (ADR 0003), enforced as lints (ADR 0013).
+# This file applies to the whole workspace; `render` and `app` opt out with
+# `#![allow(clippy::disallowed_types, clippy::disallowed_methods)]`. `sim` never does.
+
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "iteration order is randomly seeded per process; use Vec, an arena or BTreeMap (ADR 0003)" },
+    { path = "std::collections::HashSet", reason = "iteration order is randomly seeded per process; use Vec, an arena or BTreeSet (ADR 0003)" },
+    { path = "std::hash::RandomState", reason = "OS-seeded randomness; sim randomness comes from its own seeded RNG (ADR 0003)" },
+]
+
+disallowed-methods = [
+    { path = "std::time::Instant::now", reason = "no wall-clock time in sim; it advances only by Ticks (ADR 0003)" },
+    { path = "std::time::SystemTime::now", reason = "no wall-clock time in sim; it advances only by Ticks (ADR 0003)" },
+    { path = "std::hash::RandomState::new", reason = "OS-seeded randomness; sim randomness comes from its own seeded RNG (ADR 0003)" },
+]

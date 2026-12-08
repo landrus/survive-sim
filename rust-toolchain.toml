@@ -1,0 +1,5 @@
+# Pinned toolchain (ADR 0013). Bump deliberately, in its own commit,
+# together with fixes for any new clippy warnings.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
