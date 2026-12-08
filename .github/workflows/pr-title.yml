@@ -1,0 +1,30 @@
+# PRs are squash-merged, so the PR title becomes the commit message on main.
+# It must follow Conventional Commits with this repo's types and scopes (docs/learning/tooling.md).
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  pr-title:
+    name: conventional title
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Check the title is `type(scope): subject`"
+        env:
+          # Passed through env, never interpolated into the script, so a title can't inject shell.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|refactor|test|docs|chore|ci|perf|build)(\((sim|render|app|defs|adr|learning)\))?: [^ ].*$'
+          if [[ "$TITLE" =~ $pattern ]]; then
+            echo "OK: $TITLE"
+          else
+            echo "::error::PR title must be 'type(scope): subject'."
+            echo "Types: feat fix refactor test docs chore ci perf build"
+            echo "Optional scopes: sim render app defs adr learning. No '!' marker."
+            echo "Got: $TITLE"
+            exit 1
+          fi

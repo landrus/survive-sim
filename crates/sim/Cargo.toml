@@ -1,0 +1,12 @@
+[package]
+name = "sim"
+description = "Headless colony simulation: Defs, Map, Pawns, Jobs. No visual dependencies (ADR 0001)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
