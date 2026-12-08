@@ -20,7 +20,7 @@ _Avoid_: Region (reserved for the pathfinding concept), sector, block
 A solid structure filling a whole Tile that Pawns can't walk through. Part of the Map, not a Thing.
 
 **Construction site**:
-A Thing marking a Tile where a Wall is being built; it collects delivered materials and work, and becomes part of the Map when finished.
+A Thing marking a Tile where building a Wall has begun; it comes into being with the first work done there, collects delivered materials and work, and becomes part of the Map when finished. Unlike a Designation, removing it has consequences, such as refunding delivered materials.
 _Avoid_: Blueprint, frame
 
 **Thing**:
@@ -59,7 +59,7 @@ _Avoid_: Lock, claim
 ## Player
 
 **Designation**:
-A player's mark on the Map requesting work, such as "build a wall here", which Pawns pick up as Jobs. Placing a build Designation creates a Construction site on each marked Tile; an Item lying there must be hauled away before the Wall can be finished.
+A player's mark on a Tile requesting future work, such as "build a wall here", which Pawns pick up as Jobs. Nothing has happened yet: a Designation can be removed without side effects. Once the first work is done on a build Designation, it gives way to a Construction site.
 _Avoid_: Order, command
 
 **Player action**:
