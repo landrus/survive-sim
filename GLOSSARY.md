@@ -38,7 +38,7 @@ A Pawn the player owns.
 _Avoid_: Settler, citizen
 
 **Need**:
-A Pawn's meter that decays over time and drives behaviour when low (e.g. hunger, rest).
+A Pawn's meter that decays over time and drives behaviour when low (e.g. hunger, rest). Each kind of Need is a Def and is satisfied by one kind of activity, such as eating or sleeping.
 
 **Job**:
 A single unit of work a Pawn performs, such as hauling an item, building a wall, eating or sleeping.
