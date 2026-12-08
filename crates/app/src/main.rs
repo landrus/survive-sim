@@ -3,7 +3,8 @@
 // The determinism lints in `clippy.toml` are for `sim` only (ADR 0013).
 #![allow(clippy::disallowed_types, clippy::disallowed_methods)]
 
-// Keep the `app → sim` and `app → render` edges of ADR 0001 wired before anything uses them.
+// Cargo 1.100 warns about dependencies (here the `app → sim`/`app → render` edges of ADR 0001)
+// that no code uses yet (`unused_dependencies`); `use … as _` marks them used without importing a name.
 // Delete each once app imports a real item from that crate.
 use render as _;
 use sim as _;

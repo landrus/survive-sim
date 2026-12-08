@@ -51,9 +51,9 @@ opt-level = 3
 
 Dependencies compile once and are cached, so this costs only the first build. The soak test runs in release mode: `cargo test --release`.
 
-## The gate: CI on every push
+## The gate: CI on every pull request
 
-Nothing stops you from committing locally; half-finished commits on a branch are fine. GitHub Actions runs on every push and pull request, on Linux:
+Nothing stops you from committing locally; half-finished commits on a branch are fine. GitHub Actions runs on every pull request and every push to `main`, on Linux:
 
 1. `cargo fmt --check`
 2. `cargo clippy --all-targets -- -D warnings` (`-D warnings` turns warnings into errors; `--all-targets` includes tests)
