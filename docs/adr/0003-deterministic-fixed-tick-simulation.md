@@ -5,7 +5,7 @@ The simulation advances only through `Sim::step()`, which runs exactly one Tick 
 ## Rules for the `sim` crate
 
 - No wall-clock time (`Instant`, `SystemTime`).
-- One seeded RNG stream, owned by `Sim`.
+- One seed per game, split into named RNG sub-streams (Map generation, simulation); `Sim` owns the simulation stream. (Amended by ADR 0010; first written as "one seeded RNG stream".)
 - Never iterate `std::collections::HashMap`/`HashSet` (randomly seeded per process); use `Vec`, arenas or `BTreeMap`.
 - Floats are allowed: determinism is promised for the same binary on the same machine, not bit-exact across platforms.
 - A test replays a scenario twice from the same seed and input log and compares state checksums.
