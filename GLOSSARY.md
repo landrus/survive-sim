@@ -50,11 +50,19 @@ _Avoid_: Task, order, action
 A player's mark on the Map requesting work, such as "build a wall here", which Pawns pick up as Jobs. Placing a build Designation creates a Construction site on each marked Tile.
 _Avoid_: Order, command
 
+**Player action**:
+A message from the player to the simulation, such as "designate walls in this area" or "cancel these Designations"; placing one may create or remove Designations. Takes effect between Ticks, even while paused.
+_Avoid_: Command, order, input, event
+
 ## Time
 
 **Tick**:
 One fixed step of the simulation; all game time is counted in Ticks.
 _Avoid_: Frame, turn
+
+**Day**:
+One game day, a fixed number of Ticks; the time of day is read from the Tick count.
+_Avoid_: Cycle
 
 ## Content
 
