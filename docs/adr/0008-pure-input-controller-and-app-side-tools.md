@@ -3,12 +3,12 @@
 Input handling lives in the `app` crate, in two stages. The winit handler only turns each `WindowEvent` into a small `InputEvent` (key down/up by physical `KeyCode`, mouse button down/up, cursor moved, wheel). A pure `input::Controller` then handles it: `controller.handle(event, &camera, &sim) -> Vec<Effect>`, where
 
 ```rust
-enum Effect { Camera(CameraChange), Clock(ClockChange), Select(Option<ThingId>), Action(PlayerAction) }
+enum Effect { Camera(CameraChange), Clock(ClockChange), Select(Option<ThingId>), Debug(DebugChange), Action(PlayerAction) }
 ```
 
 The Controller owns the current `Tool`, the selection and the hover Tile. It reads `&Sim` only through queries and never changes it. Effects collect as events arrive. Once per frame the app applies them in a fixed order: camera and tool/selection effects → `sim.apply(..)` for each `Action` → the clock's Ticks → `extract` → draw. Player actions therefore land between Ticks (ADR 0003), even while paused.
 
-**Four destinations, one logged.** Camera (ADR 0007), Clock (ADR 0003), and Tools/selection are view state. They live only in `app`, and none of them is in `Sim` or the input log. Only `PlayerAction`s reach the simulation and are logged.
+**Five destinations, one logged.** Camera (ADR 0007), Clock (ADR 0003), Tools/selection and debug toggles (ADR 0011) are view state. They live only in `app`, and none of them is in `Sim` or the input log. Only `PlayerAction`s reach the simulation and are logged. (Amended by ADR 0011; first written with four destinations, without `Debug`.)
 
 **Tools.** `enum Tool { Select, DesignateWall { def, drag: Option<TilePos> }, Cancel { drag: Option<TilePos> } }`. Select is the default. A tool stays active after a drag, and right-click or Esc returns to Select. A drag starts on left button down at `Camera::screen_to_world(cursor).floor()`. The current Tile is the other corner. The rectangle includes both corners and is clamped to the Map, and a click without moving gives 1×1. **The tool decides the shape**: Wall uses the rectangle's outline (one drag builds a room), Cancel uses the filled rectangle.
 

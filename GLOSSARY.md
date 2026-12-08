@@ -78,6 +78,14 @@ _Avoid_: Command, order, input, event
 The on-screen panel describing the one selected Thing, such as a Pawn's Needs and current Job. It only shows; it never changes the game.
 _Avoid_: Info panel, tooltip, details
 
+**Debug overlay**:
+An optional drawing over the Map that reveals hidden simulation state, such as Pawn paths, Reservations or which Tiles are reachable. It only shows; it never changes the game.
+_Avoid_: Gizmo, debug layer
+
+**Debug action**:
+A Player action that bends the rules for testing, such as spawning Items or making a Pawn hungry. Like any Player action it is part of a game's history and is replayed.
+_Avoid_: Cheat, console command
+
 ## Time
 
 **Tick**:
