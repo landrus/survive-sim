@@ -31,5 +31,6 @@ The Controller owns the current `Tool`, the selection and the hover Tile. It rea
 ## Consequences
 
 - `cargo test` in `app` can check things like "drag (2,2)→(5,2) with the Wall tool gives this `DesignateWalls`" without a GPU, using a `Camera` value and a test `Sim`.
-- UI buttons (if the UI ticket adds them) only set the same `Tool`. They don't need a second input path.
+- UI buttons (none in the slice, ADR 0009) would only set the same `Tool`. They don't need a second input path.
+- The Controller also receives the UI's panel rectangles each frame and ignores a press that starts inside one (ADR 0009).
 - Tile lists make the input log grow with the dragged area. That is fine at slice scale, and it can be compressed later without touching the sim.
