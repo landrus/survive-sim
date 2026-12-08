@@ -38,16 +38,24 @@ A Pawn the player owns.
 _Avoid_: Settler, citizen
 
 **Need**:
-A Pawn's meter that decays over time and drives behaviour when low (e.g. hunger, rest). Each kind of Need is a Def and is satisfied by one kind of activity, such as eating or sleeping.
+A Pawn's meter that decays over time and drives behaviour when low (e.g. hunger, rest). Each kind of Need is a Def and is satisfied by one kind of activity, such as eating or sleeping. Below its seek threshold a Pawn attends to the Need once its current Job ends; below its urgent threshold the Pawn abandons its current Job for it.
 
 **Job**:
 A single unit of work a Pawn performs, such as hauling an item, building a wall, eating or sleeping.
 _Avoid_: Task, order, action
 
+**Work giver**:
+A source of work Jobs, such as "build a supplied Construction site", "clear Items off a Construction site" or "deliver materials to a Construction site". An idle Pawn asks the work givers in a fixed order for a Job.
+_Avoid_: Work type, job provider
+
+**Reservation**:
+A Pawn's exclusive claim on a Thing for the duration of a Job, so no other Pawn takes the same Thing. Released when the Job ends, whether it finished or failed.
+_Avoid_: Lock, claim
+
 ## Player
 
 **Designation**:
-A player's mark on the Map requesting work, such as "build a wall here", which Pawns pick up as Jobs. Placing a build Designation creates a Construction site on each marked Tile.
+A player's mark on the Map requesting work, such as "build a wall here", which Pawns pick up as Jobs. Placing a build Designation creates a Construction site on each marked Tile; an Item lying there must be hauled away before the Wall can be finished.
 _Avoid_: Order, command
 
 **Player action**:
