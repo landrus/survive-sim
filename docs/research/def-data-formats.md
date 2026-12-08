@@ -1,6 +1,6 @@
 # How should Defs be stored and loaded in Rust?
 
-Research for [ticket 04](../issues/04-def-data-formats.md). Sources are primary: crate docs (docs.rs, serde.rs, the ron README via Context7) and the RimWorld modding wiki for how RimWorld does it.
+Research for [ticket 04](https://github.com/landrus/survive-sim/issues/5). Sources are primary: crate docs (docs.rs, serde.rs, the ron README via Context7) and the RimWorld modding wiki for how RimWorld does it.
 
 ## TL;DR
 
@@ -22,7 +22,7 @@ Research for [ticket 04](../issues/04-def-data-formats.md). Sources are primary:
 | `serde_path_to_error` | Wraps any serde deserializer and remembers the path being parsed, so an error says `dependencies.serde.version` rather than just "expected string". | Jackson's `JsonMappingException.getPath()`. | Optional nicety. |
 | `notify` | Cross-platform "tell me when files in this folder change" (uses the OS's file-watch APIs). Currently v9. | `java.nio.file.WatchService`. | Only for hot reload; defer. |
 
-All of these are data and IO utilities, not engine, ECS or pathfinding crates, so they fit the foundational-crates spirit of the allowlist ([ticket 05](../issues/05-crate-allowlist-and-layout.md)).
+All of these are data and IO utilities, not engine, ECS or pathfinding crates, so they fit the foundational-crates spirit of the allowlist ([ticket 05](https://github.com/landrus/survive-sim/issues/6)).
 
 ## How serde works (Java contrast)
 
