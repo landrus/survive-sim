@@ -12,6 +12,10 @@ _Avoid_: Level, world, scene
 One square cell of the Map, with a terrain type.
 _Avoid_: Cell, square
 
+**Chunk**:
+A fixed square block of Tiles that the Map is divided into, so changes can be tracked per area instead of per Map.
+_Avoid_: Region (reserved for the pathfinding concept), sector, block
+
 **Wall**:
 A solid structure filling a whole Tile that Pawns can't walk through. Part of the Map, not a Thing.
 
