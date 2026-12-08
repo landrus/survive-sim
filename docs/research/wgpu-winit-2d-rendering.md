@@ -1,6 +1,6 @@
 # How do winit and wgpu work today for 2D tile rendering?
 
-Research for [ticket 01](../issues/01-wgpu-winit-2d-rendering.md). Researched 2026-12-08.
+Research for [ticket 01](https://github.com/landrus/survive-sim/issues/2). Researched 2026-12-08.
 
 Written for a Java developer new to Rust and to GPUs. Each claim cites its source. Where something is general GPU practice and not a claim made by a specific doc, it says so.
 

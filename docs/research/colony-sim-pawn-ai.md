@@ -1,6 +1,6 @@
 # Pawn AI and Jobs in colony sims
 
-Research for [How do colony sims structure Pawn AI and Jobs?](../issues/02-rimworld-pawn-ai.md).
+Research for [How do colony sims structure Pawn AI and Jobs?](https://github.com/landrus/survive-sim/issues/3).
 Terms follow `GLOSSARY.md` (Pawn, Colonist, Need, Job, Designation, Tick, Def). RimWorld class names (ThinkTree, JobGiver, WorkGiver, JobDriver, Toil) are RimWorld's own and are kept as-is when describing RimWorld.
 
 ## TL;DR

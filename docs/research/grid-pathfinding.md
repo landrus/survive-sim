@@ -1,6 +1,6 @@
 # Grid pathfinding for a colony sim
 
-Research for [What pathfinding do grid colony sims need?](../issues/03-grid-pathfinding.md).
+Research for [What pathfinding do grid colony sims need?](https://github.com/landrus/survive-sim/issues/4).
 Constraint: no pathfinding crate; we write it ourselves. Terms follow `GLOSSARY.md` (Map, Tile, Pawn, Job, Tick).
 
 ## TL;DR
