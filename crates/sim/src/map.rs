@@ -25,7 +25,7 @@ impl TilePos {
     ///
     /// `const fn` so it can be used in constants, e.g. `const ORIGIN: TilePos = TilePos::new(0, 0);`.
     pub const fn new(x: i32, y: i32) -> TilePos {
-        todo!()
+        TilePos { x, y }
     }
 
     /// This position moved by `(dx, dy)`. The result may lie outside the Map.
@@ -33,7 +33,7 @@ impl TilePos {
     /// Takes `self` by value, not `&self`: for a small `Copy` type that is the
     /// idiomatic choice, and the caller keeps its own copy.
     pub fn offset(self, dx: i32, dy: i32) -> TilePos {
-        todo!()
+        TilePos::new(self.x + dx, self.y + dy)
     }
 }
 
@@ -41,7 +41,7 @@ impl TilePos {
 /// `impl Into<TilePos>` accepts a plain tuple. Tests use this to stay short.
 impl From<(i32, i32)> for TilePos {
     fn from((x, y): (i32, i32)) -> TilePos {
-        todo!()
+        TilePos::new(x, y)
     }
 }
 
@@ -73,22 +73,31 @@ impl Map {
     /// If `width` or `height` is 0: an empty Map is always a bug, so fail at the
     /// source rather than later in some loop.
     pub fn new(width: u32, height: u32, fill: Terrain) -> Map {
-        todo!()
+        assert!(
+            width > 0 && height > 0,
+            "Invalid map dimensions ({width}, {height})"
+        );
+
+        Map {
+            width,
+            height,
+            tiles: vec![fill; width as usize * height as usize],
+        }
     }
 
     /// The number of Tile columns.
     pub fn width(&self) -> u32 {
-        todo!()
+        self.width
     }
 
     /// The number of Tile rows.
     pub fn height(&self) -> u32 {
-        todo!()
+        self.height
     }
 
     /// Whether `pos` lies on this Map.
     pub fn contains(&self, pos: TilePos) -> bool {
-        todo!()
+        pos.x >= 0 && pos.x < self.width as i32 && pos.y >= 0 && pos.y < self.height as i32
     }
 
     /// The terrain at `pos`, or `None` if `pos` is outside the Map.
@@ -98,7 +107,7 @@ impl Map {
     /// Looking past the edge is normal (every neighbour scan does it), so it is a
     /// value, not an error.
     pub fn terrain(&self, pos: TilePos) -> Option<Terrain> {
-        todo!()
+        Some(self.tiles[self.index(pos)?])
     }
 
     /// Sets the terrain at `pos`.
@@ -109,14 +118,24 @@ impl Map {
     /// Unlike reading, *writing* off the Map is always a bug in the caller, so it
     /// fails loudly, like an out-of-range `Vec` index (Java: `IndexOutOfBoundsException`).
     pub fn set_terrain(&mut self, pos: TilePos, terrain: Terrain) {
-        todo!()
+        let Some(index) = self.index(pos) else {
+            panic!(
+                "{:?} is outside the {}x{} map",
+                pos, self.width, self.height
+            )
+        };
+        self.tiles[index] = terrain;
     }
 
     /// The index of `pos` in `tiles`, or `None` if `pos` is outside the Map.
     /// The one place that knows the row-major layout; `terrain` and
     /// `set_terrain` both go through it.
     fn index(&self, pos: TilePos) -> Option<usize> {
-        todo!()
+        if self.contains(pos) {
+            Some(pos.y as usize * self.width as usize + pos.x as usize)
+        } else {
+            None
+        }
     }
 }
 

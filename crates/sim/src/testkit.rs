@@ -22,6 +22,8 @@
 //!
 //! Later milestones add `#` Walls, `P` Colonists and Item letters to the legend.
 
+use crate::TilePos;
+pub use crate::assert_ascii;
 use crate::map::Map;
 use crate::terrain::Terrain;
 
@@ -46,13 +48,50 @@ impl TestMap {
     ///   counting rows only, so blank lines before the picture don't count);
     /// - rows differ in length: the message contains `same width`.
     pub fn from_ascii(ascii: &str) -> TestMap {
-        todo!()
+        let parsed: Vec<Vec<Terrain>> = normalize_ascii(ascii)
+            .lines()
+            .enumerate()
+            .map(|(h, line)| {
+                line.chars()
+                    .enumerate()
+                    .map(|(w, c)| {
+                        char_terrain(c).unwrap_or_else(|| {
+                            panic!(
+                                "Failed to parse terrain for '{c}' in line {} column {}",
+                                h + 1,
+                                w + 1
+                            )
+                        })
+                    })
+                    .collect::<Vec<Terrain>>()
+            })
+            .collect();
+
+        if parsed.is_empty() {
+            panic!("Failed to parse test map: no rows");
+        }
+
+        let width = parsed[0].len();
+        assert!(
+            parsed.iter().all(|row| row.len() == width),
+            "Rows must all be same width"
+        );
+
+        let mut map = Map::new(width as u32, parsed.len() as u32, Terrain::DeepWater);
+
+        parsed.iter().rev().enumerate().for_each(|(y, row)| {
+            row.iter().enumerate().for_each(|(x, terrain)| {
+                map.set_terrain(TilePos::new(x as i32, y as i32), *terrain)
+            })
+        });
+
+        TestMap { map }
     }
 
     /// Finishes building and hands over the Map. Takes `self` by value, so the
     /// builder is used up (moved) and can't be built twice.
     pub fn build(self) -> Map {
-        todo!()
+        self.map
     }
 }
 
@@ -61,7 +100,21 @@ impl TestMap {
 ///
 /// `from_ascii(&to_ascii(&map)).build() == map` holds for every Map.
 pub fn to_ascii(map: &Map) -> String {
-    todo!()
+    let mut ascii = String::new();
+
+    for y in (0..map.height()).rev() {
+        if y < map.height() - 1 {
+            ascii.push('\n');
+        }
+        for x in 0..map.width() {
+            ascii.push(terrain_char(
+                map.terrain(TilePos::new(x as i32, y as i32))
+                    .unwrap_or_else(|| panic!("No tile at ({x},{y})")),
+            ))
+        }
+    }
+
+    ascii
 }
 
 /// The canonical form of a picture: every whitespace character inside a line
@@ -73,7 +126,16 @@ pub fn to_ascii(map: &Map) -> String {
 /// assert_eq!(normalize_ascii("\n    . ~\n\n    : =\n  "), ".~\n:=");
 /// ```
 pub fn normalize_ascii(ascii: &str) -> String {
-    todo!()
+    let parts: Vec<String> = ascii
+        .lines()
+        .map(|part| {
+            part.chars()
+                .filter(|ch| !ch.is_whitespace())
+                .collect::<String>()
+        })
+        .filter(|s| !s.is_empty())
+        .collect();
+    parts.join("\n")
 }
 
 /// Compares two pictures after normalising both; what `assert_ascii!` calls.
@@ -88,18 +150,43 @@ pub fn normalize_ascii(ascii: &str) -> String {
 /// like a JUnit assertion's stack trace pointing at the test.
 #[track_caller]
 pub fn assert_ascii_eq(actual: &str, expected: &str) {
-    todo!()
+    let actual = normalize_ascii(actual);
+    let expected = normalize_ascii(expected);
+
+    if actual != expected {
+        let equal_lines = actual
+            .lines()
+            .zip(expected.lines())
+            .take_while(|(actual_line, expected_line)| actual_line == expected_line)
+            .count();
+
+        panic!(
+            "pictures differ at line {}\nactual:\n{actual}\nexpected:\n{expected}",
+            equal_lines + 1
+        );
+    }
 }
 
 /// The legend, one way. A `match` with one arm per variant: add a variant to
 /// `Terrain` and this stops compiling until you add its character.
 fn terrain_char(terrain: Terrain) -> char {
-    todo!()
+    match terrain {
+        Terrain::DeepWater => '=',
+        Terrain::ShallowWater => '~',
+        Terrain::Sand => ':',
+        Terrain::Soil => '.',
+    }
 }
 
 /// The legend, the other way. `None` for a character that isn't in it.
 fn char_terrain(c: char) -> Option<Terrain> {
-    todo!()
+    match c {
+        '=' => Some(Terrain::DeepWater),
+        '~' => Some(Terrain::ShallowWater),
+        ':' => Some(Terrain::Sand),
+        '.' => Some(Terrain::Soil),
+        _ => None,
+    }
 }
 
 /// Asserts that a Map looks like a picture:
@@ -125,7 +212,6 @@ macro_rules! assert_ascii {
         $crate::testkit::assert_ascii_eq(&$crate::testkit::to_ascii(&$map), $expected)
     };
 }
-pub use crate::assert_ascii;
 
 #[cfg(test)]
 mod tests {
