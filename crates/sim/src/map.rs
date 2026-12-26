@@ -141,8 +141,26 @@ impl Map {
 
 #[cfg(test)]
 mod tests {
-    // Your unit tests go here. Being inside the module, they can call the private
-    // `index` too: try the four corners and the first Tile of the second row.
-    #[allow(unused_imports)]
     use super::*;
+
+    #[test]
+    fn index_counts_row_by_row() {
+        let map = Map::new(4, 3, Terrain::DeepWater);
+
+        assert_eq!(map.index(TilePos::new(0, 0)), Some(0));
+        assert_eq!(map.index(TilePos::new(3, 0)), Some(3));
+        assert_eq!(map.index(TilePos::new(0, 1)), Some(4));
+        assert_eq!(map.index(TilePos::new(0, 2)), Some(8));
+        assert_eq!(map.index(TilePos::new(3, 2)), Some(11));
+    }
+
+    #[test]
+    fn index_is_none_outside_the_map() {
+        let map = Map::new(4, 3, Terrain::DeepWater);
+
+        assert_eq!(map.index(TilePos::new(0, -1)), None);
+        assert_eq!(map.index(TilePos::new(-1, 0)), None);
+        assert_eq!(map.index(TilePos::new(4, 0)), None);
+        assert_eq!(map.index(TilePos::new(0, 3)), None);
+    }
 }

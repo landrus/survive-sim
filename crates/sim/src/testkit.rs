@@ -79,11 +79,11 @@ impl TestMap {
 
         let mut map = Map::new(width as u32, parsed.len() as u32, Terrain::DeepWater);
 
-        parsed.iter().rev().enumerate().for_each(|(y, row)| {
-            row.iter().enumerate().for_each(|(x, terrain)| {
+        for (y, row) in parsed.iter().rev().enumerate() {
+            for (x, terrain) in row.iter().enumerate() {
                 map.set_terrain(TilePos::new(x as i32, y as i32), *terrain)
-            })
-        });
+            }
+        }
 
         TestMap { map }
     }
@@ -215,8 +215,13 @@ macro_rules! assert_ascii {
 
 #[cfg(test)]
 mod tests {
-    // Your unit tests go here. They can reach the private legend functions:
-    // `Terrain::ALL` makes "every Terrain survives terrain_char → char_terrain" one loop.
-    #[allow(unused_imports)]
     use super::*;
+
+    #[test]
+    fn every_terrain_survives_the_round_trip() {
+        for terrain in Terrain::ALL {
+            let char = terrain_char(terrain);
+            assert_eq!(char_terrain(char), Some(terrain));
+        }
+    }
 }
