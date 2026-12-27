@@ -6,7 +6,7 @@
 
 // Scaffold only: quiets warnings about `todo!()` bodies. `expect` (unlike `allow`) warns
 // once there is nothing left to quiet, so delete it when the last `todo!()` is gone.
-#![expect(unused_variables, dead_code, clippy::ptr_arg)]
+#![expect(unused_variables, dead_code)]
 
 // Each `pub mod x;` pulls in `src/x.rs`. Unlike Java packages, Rust modules exist
 // only where they are declared; a file nobody declares is never compiled.

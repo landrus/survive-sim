@@ -116,7 +116,39 @@ impl fmt::Display for DefError {
     /// - `Parse`: `terrain.ron:12:5: ` (file, line, column), then the message;
     /// - the others: the file, then every other piece of data the variant carries.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        todo!("match on self, one write!(f, ...) per variant")
+        match self {
+            DefError::Io { path, message } => {
+                write!(f, "File `{}` could not be read: {message}", path.display())
+            }
+            DefError::Parse {
+                file,
+                line,
+                col,
+                message,
+            } => {
+                write!(
+                    f,
+                    "Parsing error in file `{file}` on line {line} ({col}): {message}"
+                )
+            }
+            DefError::DuplicateName { file, name } => {
+                write!(f, "Def with name `{name}` already exists in file `{file}`")
+            }
+            DefError::InvalidValue {
+                file,
+                def,
+                field,
+                message,
+            } => {
+                write!(
+                    f,
+                    "Parsing field `{field}` from def {def} in file `{file}` failed: {message}"
+                )
+            }
+            DefError::MissingCoreDef { file, name } => {
+                write!(f, "Missing core definition `{name}` in file `{file}")
+            }
+        }
     }
 }
 
@@ -204,5 +236,39 @@ fn resolve_terrain(
     raw: Vec<RawTerrainDef>,
     errors: &mut Vec<DefError>,
 ) -> (Vec<TerrainDef>, BTreeMap<String, TerrainDefId>) {
-    todo!()
+    let mut defs: Vec<TerrainDef> = Vec::new();
+    let mut terrain_by_name: BTreeMap<String, TerrainDefId> = BTreeMap::new();
+
+    for (i, raw_def) in raw.into_iter().enumerate() {
+        if terrain_by_name
+            .insert(
+                raw_def.name.clone(),
+                TerrainDefId(u16::try_from(i).expect("more than 65,536 terrain Defs")),
+            )
+            .is_some()
+        {
+            errors.push(DefError::DuplicateName {
+                file: TERRAIN_FILE,
+                name: raw_def.name.clone(),
+            });
+        }
+
+        if !raw_def.move_cost.is_finite() || raw_def.move_cost <= 0.0 {
+            errors.push(DefError::InvalidValue {
+                file: TERRAIN_FILE,
+                def: raw_def.name.clone(),
+                field: "move_cost",
+                message: format!("Value must be finite and positive: {}", raw_def.move_cost),
+            });
+        }
+
+        defs.push(TerrainDef {
+            name: raw_def.name,
+            passable: raw_def.passable,
+            move_cost: raw_def.move_cost,
+            texture: raw_def.texture,
+        })
+    }
+
+    (defs, terrain_by_name)
 }
