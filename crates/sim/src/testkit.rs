@@ -22,10 +22,29 @@
 //!
 //! Later milestones add `#` Walls, `P` Colonists and Item letters to the legend.
 
+use std::path::Path;
+
 use crate::TilePos;
 pub use crate::assert_ascii;
+use crate::defs::DefDatabase;
 use crate::map::Map;
 use crate::terrain::Terrain;
+
+/// The game's real Defs, from `defs/` at the workspace root (ADR 0012).
+///
+/// `env!` is read by the compiler: it bakes this crate's directory into the test
+/// binary, so it works whatever directory the test runs in.
+///
+/// # Panics
+///
+/// If the files are invalid, with every error on its own line.
+pub fn defs() -> DefDatabase {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../defs");
+    DefDatabase::load_dir(&dir).unwrap_or_else(|errors| {
+        let lines: Vec<String> = errors.iter().map(|error| error.to_string()).collect();
+        panic!("invalid Defs:\n{}", lines.join("\n"))
+    })
+}
 
 /// Builds a test Map from an ASCII picture.
 ///

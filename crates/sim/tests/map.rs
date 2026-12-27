@@ -1,12 +1,30 @@
-//! Behaviour tests for M1: the Map, `TilePos` and the ASCII testkit.
+//! Behaviour tests for the Map, `TilePos` and the ASCII testkit (M1), on Def handles (M2).
 //!
 //! An integration test is its own crate, so it sees only `sim`'s `pub` API (ADR 0012).
 //! These tests define "done" for the milestone; don't change them to make them pass.
 //!
+//! M2, stage 2: this file is already written against the *new* API, so it doesn't
+//! compile until `Map` and `testkit` use `TerrainDefId` instead of the `Terrain` enum:
+//!
+//! - `Map::new(w, h, id)`, `map.terrain(pos) -> Option<TerrainDefId>`, `map.set_terrain(pos, id)`
+//! - `TestMap::from_ascii(&defs, picture)`, `testkit::to_ascii(&defs, &map)`
+//! - `testkit::assert_ascii!(defs, map, picture)`
+//!
 //! Run them with `cargo test -p sim --test map`.
 
 use sim::testkit::{self, TestMap};
-use sim::{Map, Terrain, TilePos};
+use sim::{DefDatabase, Map, TerrainDefId, TilePos};
+
+/// The handle of a terrain that must exist.
+fn id(defs: &DefDatabase, name: &str) -> TerrainDefId {
+    defs.terrain_id(name)
+        .unwrap_or_else(|| panic!("no terrain {name}"))
+}
+
+/// A `width` × `height` Map of Soil.
+fn soil_map(defs: &DefDatabase, width: u32, height: u32) -> Map {
+    Map::new(width, height, id(defs, "Soil"))
+}
 
 // --- TilePos ---------------------------------------------------------------
 
@@ -33,31 +51,32 @@ fn tile_pos_offset_can_leave_the_map() {
 
 #[test]
 fn new_map_has_its_size_and_fill() {
-    let map = Map::new(4, 3, Terrain::Sand);
+    let sand = id(&testkit::defs(), "Sand");
+    let map = Map::new(4, 3, sand);
     assert_eq!(map.width(), 4);
     assert_eq!(map.height(), 3);
     for y in 0..3 {
         for x in 0..4 {
-            assert_eq!(map.terrain(TilePos::new(x, y)), Some(Terrain::Sand));
+            assert_eq!(map.terrain(TilePos::new(x, y)), Some(sand));
         }
     }
 }
 
 #[test]
-#[should_panic]
+#[should_panic(expected = "Invalid map dimensions")]
 fn new_map_rejects_zero_width() {
-    Map::new(0, 3, Terrain::Soil);
+    soil_map(&testkit::defs(), 0, 3);
 }
 
 #[test]
-#[should_panic]
+#[should_panic(expected = "Invalid map dimensions")]
 fn new_map_rejects_zero_height() {
-    Map::new(3, 0, Terrain::Soil);
+    soil_map(&testkit::defs(), 3, 0);
 }
 
 #[test]
 fn contains_is_true_exactly_inside() {
-    let map = Map::new(4, 3, Terrain::Soil);
+    let map = soil_map(&testkit::defs(), 4, 3);
     assert!(map.contains(TilePos::new(0, 0)));
     assert!(map.contains(TilePos::new(3, 2)));
     assert!(!map.contains(TilePos::new(4, 0)));
@@ -68,7 +87,7 @@ fn contains_is_true_exactly_inside() {
 
 #[test]
 fn out_of_bounds_terrain_is_none() {
-    let map = Map::new(4, 3, Terrain::Soil);
+    let map = soil_map(&testkit::defs(), 4, 3);
     for pos in [
         (-1, 0),
         (0, -1),
@@ -87,22 +106,29 @@ fn out_of_bounds_terrain_is_none() {
 fn a_column_past_the_edge_does_not_wrap_into_the_next_row() {
     // In a flat Vec, (4, 0) on a 4-wide Map would be index 4, the first Tile of
     // row 1. A bounds check on the index alone would miss that.
+    let defs = testkit::defs();
     let map = TestMap::from_ascii(
+        &defs,
         "
         ~...
         ....",
     )
     .build();
     assert_eq!(map.terrain(TilePos::new(4, 0)), None);
-    assert_eq!(map.terrain(TilePos::new(0, 1)), Some(Terrain::ShallowWater));
+    assert_eq!(
+        map.terrain(TilePos::new(0, 1)),
+        Some(id(&defs, "ShallowWater"))
+    );
 }
 
 #[test]
 fn set_terrain_changes_exactly_one_tile() {
-    let mut map = Map::new(4, 3, Terrain::Soil);
-    map.set_terrain(TilePos::new(1, 0), Terrain::DeepWater);
-    map.set_terrain(TilePos::new(3, 2), Terrain::Sand);
+    let defs = testkit::defs();
+    let mut map = soil_map(&defs, 4, 3);
+    map.set_terrain(TilePos::new(1, 0), id(&defs, "DeepWater"));
+    map.set_terrain(TilePos::new(3, 2), id(&defs, "Sand"));
     testkit::assert_ascii!(
+        defs,
         map,
         "
         ...:
@@ -112,18 +138,20 @@ fn set_terrain_changes_exactly_one_tile() {
 }
 
 #[test]
-#[should_panic]
+#[should_panic(expected = "outside the 4x3 map")]
 fn set_terrain_off_the_map_panics() {
-    let mut map = Map::new(4, 3, Terrain::Soil);
-    map.set_terrain(TilePos::new(4, 0), Terrain::Sand);
+    let defs = testkit::defs();
+    let mut map = soil_map(&defs, 4, 3);
+    map.set_terrain(TilePos::new(4, 0), id(&defs, "Sand"));
 }
 
 #[test]
 fn maps_compare_by_content() {
-    let a = Map::new(2, 2, Terrain::Soil);
+    let defs = testkit::defs();
+    let a = soil_map(&defs, 2, 2);
     let mut b = a.clone();
     assert_eq!(a, b);
-    b.set_terrain(TilePos::new(1, 1), Terrain::Sand);
+    b.set_terrain(TilePos::new(1, 1), id(&defs, "Sand"));
     assert_ne!(a, b);
 }
 
@@ -131,7 +159,9 @@ fn maps_compare_by_content() {
 
 #[test]
 fn top_line_is_the_highest_y() {
+    let defs = testkit::defs();
     let map = TestMap::from_ascii(
+        &defs,
         "
         =~
         :.
@@ -140,33 +170,42 @@ fn top_line_is_the_highest_y() {
     .build();
     assert_eq!(map.width(), 2);
     assert_eq!(map.height(), 3);
-    assert_eq!(map.terrain(TilePos::new(0, 2)), Some(Terrain::DeepWater));
-    assert_eq!(map.terrain(TilePos::new(1, 2)), Some(Terrain::ShallowWater));
-    assert_eq!(map.terrain(TilePos::new(0, 1)), Some(Terrain::Sand));
-    assert_eq!(map.terrain(TilePos::new(1, 0)), Some(Terrain::Soil));
+    for (pos, name) in [
+        ((0, 2), "DeepWater"),
+        ((1, 2), "ShallowWater"),
+        ((0, 1), "Sand"),
+        ((1, 0), "Soil"),
+    ] {
+        assert_eq!(map.terrain(pos.into()), Some(id(&defs, name)), "{pos:?}");
+    }
 }
 
 #[test]
 fn ascii_round_trips() {
+    let defs = testkit::defs();
     let picture = "
         ..::~~==
         .::~~==~
         ::~~==~~";
-    let map = TestMap::from_ascii(picture).build();
-    assert_eq!(testkit::to_ascii(&map), testkit::normalize_ascii(picture));
-    assert_eq!(TestMap::from_ascii(&testkit::to_ascii(&map)).build(), map);
+    let map = TestMap::from_ascii(&defs, picture).build();
+    let printed = testkit::to_ascii(&defs, &map);
+    assert_eq!(printed, testkit::normalize_ascii(picture));
+    assert_eq!(TestMap::from_ascii(&defs, &printed).build(), map);
 }
 
 #[test]
 fn to_ascii_prints_the_canonical_form() {
-    let mut map = Map::new(3, 2, Terrain::Soil);
-    map.set_terrain(TilePos::new(0, 1), Terrain::DeepWater);
-    assert_eq!(testkit::to_ascii(&map), "=..\n...");
+    let defs = testkit::defs();
+    let mut map = soil_map(&defs, 3, 2);
+    map.set_terrain(TilePos::new(0, 1), id(&defs, "DeepWater"));
+    assert_eq!(testkit::to_ascii(&defs, &map), "=..\n...");
 }
 
 #[test]
 fn whitespace_in_pictures_is_ignored() {
+    let defs = testkit::defs();
     let spaced = TestMap::from_ascii(
+        &defs,
         "
 
         . ~ =
@@ -175,7 +214,7 @@ fn whitespace_in_pictures_is_ignored() {
         ",
     )
     .build();
-    let tight = TestMap::from_ascii(".~=\n:..").build();
+    let tight = TestMap::from_ascii(&defs, ".~=\n:..").build();
     assert_eq!(spaced, tight);
 }
 
@@ -192,6 +231,7 @@ fn normalize_ascii_strips_whitespace_and_blank_lines() {
 #[should_panic(expected = "'x'")]
 fn unknown_character_names_the_character() {
     TestMap::from_ascii(
+        &testkit::defs(),
         "
         ...
         .x.",
@@ -202,6 +242,7 @@ fn unknown_character_names_the_character() {
 #[should_panic(expected = "line 2")]
 fn unknown_character_names_the_line() {
     TestMap::from_ascii(
+        &testkit::defs(),
         "
         ...
         .x.",
@@ -212,6 +253,7 @@ fn unknown_character_names_the_line() {
 #[should_panic(expected = "same width")]
 fn ragged_rows_are_rejected() {
     TestMap::from_ascii(
+        &testkit::defs(),
         "
         ...
         ..",
@@ -221,13 +263,15 @@ fn ragged_rows_are_rejected() {
 #[test]
 #[should_panic(expected = "no rows")]
 fn empty_picture_is_rejected() {
-    TestMap::from_ascii("\n   \n");
+    TestMap::from_ascii(&testkit::defs(), "\n   \n");
 }
 
 #[test]
 fn assert_ascii_passes_on_equal_pictures_in_any_layout() {
-    let map = TestMap::from_ascii(".~\n:=").build();
+    let defs = testkit::defs();
+    let map = TestMap::from_ascii(&defs, ".~\n:=").build();
     testkit::assert_ascii!(
+        defs,
         map,
         "
         . ~
@@ -239,7 +283,9 @@ fn assert_ascii_passes_on_equal_pictures_in_any_layout() {
 #[test]
 #[should_panic(expected = "line 2")]
 fn assert_ascii_names_the_first_differing_line() {
+    let defs = testkit::defs();
     let map = TestMap::from_ascii(
+        &defs,
         "
         ...
         ...
@@ -247,6 +293,7 @@ fn assert_ascii_names_the_first_differing_line() {
     )
     .build();
     testkit::assert_ascii!(
+        defs,
         map,
         "
         ...

@@ -1,0 +1,23 @@
+// Every kind of ground, from low to high (ADR 0010). Fields and defaults: `RawTerrainDef`
+// in `crates/sim/src/defs.rs`. Handles are assigned in file order (ADR 0004).
+[
+    (
+        name: "DeepWater",
+        passable: false,
+        texture: "terrain/deep_water.png",
+    ),
+    (
+        name: "ShallowWater",
+        move_cost: 3.0,
+        texture: "terrain/shallow_water.png",
+    ),
+    (
+        name: "Sand",
+        move_cost: 1.25,
+        texture: "terrain/sand.png",
+    ),
+    (
+        name: "Soil",
+        texture: "terrain/soil.png",
+    ),
+]
